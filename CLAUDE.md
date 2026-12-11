@@ -50,10 +50,16 @@ Full design: `docs/design.md`. Read it before starting a new milestone.
 npm workspaces; run from the repo root. Node 26 (`.nvmrc`).
 
 - Install: `npm ci` (or `npm install` when changing dependencies)
+- Everything CI runs: `npm run check` (typecheck, lint, test, synth)
 - Typecheck: `npm run typecheck`
+- Lint: `npm run lint` (ESLint flat config, typescript-eslint `strictTypeChecked`)
+- Test: `npm test`; watch: `npm run test:watch`; coverage: `npm run test:coverage`
+- Run one test file: `npx vitest run infra/test/trophy-room-stage.test.ts` (add `-t "<name>"` for one test)
 - Synth all stages: `npm run synth` (runs `tsc` then the CDK app; output in `infra/cdk.out`)
 - Any CDK CLI command: `npm run cdk -w infra -- <args>` (e.g. `-- diff`, `-- ls`)
-- Test, lint, deploy: not set up yet (Vitest + ESLint + cdk-nag next, then the pipeline)
+- Deploy: not set up yet (bootstrap + pipeline next)
+
+TypeScript is pinned to 6.0.x: typescript-eslint doesn't support TS 7 yet. cdk-nag v3 runs as a CDK validation plugin attached in `TrophyRoomStage`; any unacknowledged finding fails synth. Acknowledge a finding next to the resource with `Validations.of(construct).acknowledge({ id, reason })`. Infra tests must build their App with `createTestApp()` (`infra/test/helpers.ts`) so they use cdk.json's feature flags.
 
 Layout: `infra/` is the CDK app. `bin/app.ts` is the entry point, `lib/config.ts` holds per-stage config, `lib/trophy-room-stage.ts` is one full copy of the app, `lib/stacks/` holds the stacks. Dev and prod live in the same account and are separated by stage (`TrophyRoom-<stage>-<Stack>` names, `stage` tag).
 
