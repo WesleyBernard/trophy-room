@@ -1,0 +1,7 @@
+# Store text files with LF in the repo regardless of OS, so Windows and the
+# Linux CodeBuild containers see identical bytes (and identical asset hashes).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary

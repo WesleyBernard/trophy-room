@@ -1,0 +1,21 @@
+node_modules/
+
+# CDK synth output and asset staging
+cdk.out/
+.cdk.staging/
+cdk.context.local.json
+
+# Test and coverage output
+coverage/
+reports/
+
+# Local env files (secrets never live in the repo; see CLAUDE.md)
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
