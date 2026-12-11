@@ -38,13 +38,16 @@ function resolveAccount(): string {
 const ACCOUNT = resolveAccount();
 const REGION = 'us-east-1';
 
+/** The single account + region everything deploys to (dev and prod share it). */
+export const accountEnv = { account: ACCOUNT, region: REGION } as const;
+
 export const stages: Record<StageName, StageConfig> = {
   dev: {
     stageName: 'dev',
-    env: { account: ACCOUNT, region: REGION },
+    env: accountEnv,
   },
   prod: {
     stageName: 'prod',
-    env: { account: ACCOUNT, region: REGION },
+    env: accountEnv,
   },
 };

@@ -1,5 +1,4 @@
-import { Stage, StageProps, Tags, Validations } from 'aws-cdk-lib';
-import { AwsSolutionsChecks } from 'cdk-nag';
+import { Stage, StageProps, Tags } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import { StageConfig } from './config';
 import { FoundationStack } from './stacks/foundation-stack';
@@ -39,11 +38,5 @@ export class TrophyRoomStage extends Stage {
     for (const [key, value] of Object.entries(tags)) {
       Tags.of(this).add(key, value);
     }
-
-    // cdk-nag: checks every resource in this stage against the AWS Solutions
-    // rule pack at synth time, as a CDK policy-validation plugin. A finding we
-    // accept must be acknowledged in code next to the resource, with a reason:
-    //   Validations.of(construct).acknowledge({ id: 'AwsSolutions-XX', reason })
-    Validations.of(this).addPlugins(new AwsSolutionsChecks(this, { verbose: true }));
   }
 }

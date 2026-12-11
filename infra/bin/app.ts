@@ -1,11 +1,6 @@
 import { App } from 'aws-cdk-lib';
-import { stages } from '../lib/config';
-import { TrophyRoomStage } from '../lib/trophy-room-stage';
+import { buildApp } from '../lib/app';
 
-const app = new App();
-
-// Temporary: stages are created directly so we can synth and inspect them.
-// Once the pipeline exists, it will own these stages and this file will
-// create only the pipeline stack.
-new TrophyRoomStage(app, 'Dev', { config: stages.dev });
-new TrophyRoomStage(app, 'Prod', { config: stages.prod });
+// Entry point for the CDK CLI (see "app" in cdk.json). All wiring lives in
+// lib/app.ts so tests can build the identical app.
+buildApp(new App());
