@@ -1,0 +1,19 @@
+{
+  "name": "trophy-room",
+  "private": true,
+  "description": "Cross-platform achievement tracker on AWS serverless",
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "infra"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "synth": "npm run synth -w infra"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
