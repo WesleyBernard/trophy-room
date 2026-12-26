@@ -8,9 +8,8 @@ export interface TrophyRoomStageProps extends StageProps {
 }
 
 /**
- * One complete copy of the application. bin/app.ts creates it once per
- * stage today; later the pipeline will create it instead, so dev and prod
- * are guaranteed to be built from the same code.
+ * One complete copy of the application. PipelineStack creates it once per
+ * stage (Dev and Prod), so both are built from the same code.
  */
 export class TrophyRoomStage extends Stage {
   readonly foundation: FoundationStack;
