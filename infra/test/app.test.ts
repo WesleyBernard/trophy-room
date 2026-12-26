@@ -1,10 +1,26 @@
 import { Stack } from 'aws-cdk-lib';
+import type { CloudFormationStackArtifact } from 'aws-cdk-lib/cx-api';
 import { Queue } from 'aws-cdk-lib/aws-sqs';
 import { describe, expect, it } from 'vitest';
 import { addQualityChecks, buildApp } from '../lib/app';
 import { accountEnv, stages } from '../lib/config';
 import { TrophyRoomStage } from '../lib/trophy-room-stage';
 import { createTestApp } from './helpers';
+
+interface TemplateResource {
+  DeletionPolicy?: string;
+  UpdateReplacePolicy?: string;
+}
+
+/** One line per resource that would outlive its stack, naming the setting to fix. */
+function resourcesKeptAfterDeletion(stack: CloudFormationStackArtifact): string[] {
+  const { Resources = {} } = stack.template as { Resources?: Record<string, TemplateResource> };
+  return Object.entries(Resources).flatMap(([id, resource]) =>
+    (['DeletionPolicy', 'UpdateReplacePolicy'] as const)
+      .filter((policy) => (resource[policy] ?? 'Delete') !== 'Delete')
+      .map((policy) => `${stack.stackName}/${id} (${policy}: ${String(resource[policy])})`),
+  );
+}
 
 describe('buildApp', () => {
   // cdk-nag v3 runs as a CDK validation plugin: any unacknowledged finding
@@ -42,5 +58,23 @@ describe('buildApp', () => {
     stage.synth(); // what addStage() does
 
     expect(() => app.synth()).toThrow(/AwsSolutions-SQS4/);
+  });
+
+  // This project is meant to be torn down completely. CDK keeps stateful
+  // resources (tables, buckets, log groups) by default, so each needs an
+  // explicit RemovalPolicy.DESTROY; this catches any that don't have one.
+  it('deletes every resource with its stack, in every stage', () => {
+    const app = createTestApp();
+    buildApp(app);
+    const stacks = app.synth().stacksRecursively;
+
+    expect(stacks.map((s) => s.stackName)).toEqual(
+      expect.arrayContaining([
+        'TrophyRoom-Pipeline',
+        'TrophyRoom-dev-Foundation',
+        'TrophyRoom-prod-Foundation',
+      ]),
+    );
+    expect(stacks.flatMap(resourcesKeptAfterDeletion)).toEqual([]);
   });
 });

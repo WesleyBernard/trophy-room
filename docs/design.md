@@ -112,7 +112,7 @@ GitHub ──(CodeConnections)──▶ CodePipeline (CDK Pipelines, self-mutati
 ## Build order
 
 ### Milestone 1: Steam MVP
-- [ ] Scaffold the CDK app, the repo layout and the pipeline skeleton (deploy an empty stack through the pipeline first)
+- [x] Scaffold the CDK app, the repo layout and the pipeline skeleton (deploy an empty stack through the pipeline first)
 - [ ] Cognito user pool and HTTP API with the JWT authorizer
 - [ ] Steam OpenID link flow, storing the SteamID on the user
 - [ ] DynamoDB table, GSIs and Streams

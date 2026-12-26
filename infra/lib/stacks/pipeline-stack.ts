@@ -1,5 +1,6 @@
 import { Duration, RemovalPolicy, Stack, StackProps, Validations } from 'aws-cdk-lib';
 import { BuildSpec, CfnProject, IProject, LinuxBuildImage } from 'aws-cdk-lib/aws-codebuild';
+import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { BlockPublicAccess, Bucket, BucketEncryption, CfnBucket } from 'aws-cdk-lib/aws-s3';
 import {
   CodeBuildStep,
@@ -61,6 +62,14 @@ export class PipelineStack extends Stack {
         'Private artifacts bucket (public access blocked, TLS enforced, pipeline and CDK deploy roles only) holding public-repo source; access logs would add a second bucket for no audit value.',
     });
 
+    // Shared by the pipeline's CodeBuild projects. By default CodeBuild creates
+    // its own log groups at run time, outside CloudFormation: they never expire
+    // and outlive the stack.
+    const buildLogs = new LogGroup(this, 'BuildLogs', {
+      retention: RetentionDays.ONE_MONTH, // same as the artifacts
+      removalPolicy: RemovalPolicy.DESTROY, // LogGroup's default is RETAIN
+    });
+
     this.pipeline = new CodePipeline(this, 'Pipeline', {
       pipelineName: 'trophy-room',
       artifactBucket,
@@ -83,6 +92,7 @@ export class PipelineStack extends Stack {
         partialBuildSpec: BuildSpec.fromObject({
           phases: { install: { 'runtime-versions': { nodejs: '26' } } },
         }),
+        logging: { cloudWatch: { logGroup: buildLogs } },
       },
     });
 
