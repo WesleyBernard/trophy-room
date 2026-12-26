@@ -1,6 +1,9 @@
+import { Stack } from 'aws-cdk-lib';
 import { Queue } from 'aws-cdk-lib/aws-sqs';
 import { describe, expect, it } from 'vitest';
-import { buildApp } from '../lib/app';
+import { addQualityChecks, buildApp } from '../lib/app';
+import { accountEnv, stages } from '../lib/config';
+import { TrophyRoomStage } from '../lib/trophy-room-stage';
 import { createTestApp } from './helpers';
 
 describe('buildApp', () => {
@@ -26,10 +29,17 @@ describe('buildApp', () => {
     expect(() => app.synth()).toThrow(/AwsSolutions-SQS4/);
   });
 
-  it('fails synth on a non-compliant resource inside a stage', () => {
+  it('fails synth on a non-compliant resource inside a pipeline stage', () => {
+    // CDK Pipelines synthesizes each stage inside addStage(), so the real Dev
+    // stage can't be changed after buildApp(). Rebuild the same shape instead:
+    // a stage nested in a stack, synthesized early, then the whole App. The
+    // test above proves buildApp() registers these same checks on the App.
     const app = createTestApp();
-    const { dev } = buildApp(app);
-    new Queue(dev.foundation, 'NonCompliantQueue');
+    addQualityChecks(app);
+    const host = new Stack(app, 'Host', { env: accountEnv });
+    const stage = new TrophyRoomStage(host, 'Dev', { config: stages.dev });
+    new Queue(stage.foundation, 'NonCompliantQueue');
+    stage.synth(); // what addStage() does
 
     expect(() => app.synth()).toThrow(/AwsSolutions-SQS4/);
   });

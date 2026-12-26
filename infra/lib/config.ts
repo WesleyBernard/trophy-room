@@ -51,3 +51,14 @@ export const stages: Record<StageName, StageConfig> = {
     env: accountEnv,
   },
 };
+
+/**
+ * The GitHub repo and branch the pipeline builds from. Pushes to this
+ * branch trigger a pipeline run (through the CodeConnections connection).
+ * The repo is public, so none of this is sensitive.
+ */
+export const sourceRepo = {
+  owner: 'WesleyBernard',
+  repo: 'trophy-room',
+  branch: 'main',
+} as const;
