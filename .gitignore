@@ -9,7 +9,7 @@ cdk.context.local.json
 coverage/
 reports/
 
-# Local env files (secrets never live in the repo; see CLAUDE.md)
+# Local env files (secrets never live in the repo)
 .env
 .env.*
 
@@ -19,3 +19,7 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Claude Code project instructions (kept local)
+CLAUDE.md
+CLAUDE.local.md
