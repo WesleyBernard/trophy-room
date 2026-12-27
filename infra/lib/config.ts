@@ -1,4 +1,19 @@
 /**
+ * What makes this app this app. Starting a new project from this scaffold?
+ * Change these values and `sourceRepo` below. Everything deployed is named
+ * from them. Changing them after deploying creates new stacks and leaves the
+ * old ones behind.
+ */
+export const project = {
+  /** Lowercase, with hyphens: the pipeline, the connection and the `project` tag. */
+  id: 'trophy-room',
+  /** For people: stack descriptions. */
+  displayName: 'Trophy Room',
+  /** Start of every stack name: TrophyRoom-Pipeline, TrophyRoom-dev-Foundation. */
+  stackPrefix: 'TrophyRoom',
+} as const;
+
+/**
  * Per-stage configuration, resolved at synth time.
  *
  * We use plain typed objects instead of CloudFormation Parameters so that

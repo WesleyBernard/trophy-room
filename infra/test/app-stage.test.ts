@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildApp } from '../lib/app';
-import { StageName, stages } from '../lib/config';
-import { TrophyRoomStage } from '../lib/trophy-room-stage';
+import { project, StageName, stages } from '../lib/config';
+import { AppStage } from '../lib/app-stage';
 import { createTestApp } from './helpers';
 
 /**
@@ -9,22 +9,22 @@ import { createTestApp } from './helpers';
  * tests check the production wiring. A fresh App per test keeps tests
  * independent: no shared construct tree.
  */
-function buildStage(stageName: StageName): TrophyRoomStage {
+function buildStage(stageName: StageName): AppStage {
   return buildApp(createTestApp())[stageName];
 }
 
-describe.each(['dev', 'prod'] as const)('TrophyRoomStage (%s)', (stageName) => {
-  it('names stacks TrophyRoom-<stage>-<Stack>', () => {
+describe.each(['dev', 'prod'] as const)('AppStage (%s)', (stageName) => {
+  it('names stacks <prefix>-<stage>-<Stack>', () => {
     const stage = buildStage(stageName);
 
-    expect(stage.foundation.stackName).toBe(`TrophyRoom-${stageName}-Foundation`);
+    expect(stage.foundation.stackName).toBe(`${project.stackPrefix}-${stageName}-Foundation`);
   });
 
   it('tags stacks with project and stage', () => {
     const stage = buildStage(stageName);
 
     expect(stage.foundation.tags.tagValues()).toEqual({
-      project: 'trophy-room',
+      project: project.id,
       stage: stageName,
     });
   });

@@ -1,7 +1,7 @@
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../lib/app';
-import { sourceRepo } from '../lib/config';
+import { project, sourceRepo } from '../lib/config';
 import { createTestApp } from './helpers';
 
 // Just the parts of the synthesized CloudFormation we assert on.
@@ -43,9 +43,9 @@ describe('PipelineStack', () => {
     stages = onlyPipelineStages(template);
   });
 
-  it('is a V2 pipeline named trophy-room', () => {
+  it('is a V2 pipeline named after the project', () => {
     template.hasResourceProperties('AWS::CodePipeline::Pipeline', {
-      Name: 'trophy-room',
+      Name: project.id,
       PipelineType: 'V2',
     });
   });

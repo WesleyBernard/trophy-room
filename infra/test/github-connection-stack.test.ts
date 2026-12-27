@@ -1,6 +1,7 @@
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { describe, expect, it } from 'vitest';
 import { buildApp } from '../lib/app';
+import { project } from '../lib/config';
 import { GitHubConnectionStack } from '../lib/stacks/github-connection-stack';
 import { createTestApp } from './helpers';
 
@@ -14,7 +15,7 @@ describe('GitHubConnectionStack', () => {
 
     template.resourceCountIs('AWS::CodeConnections::Connection', 1);
     template.hasResourceProperties('AWS::CodeConnections::Connection', {
-      ConnectionName: 'trophy-room-github',
+      ConnectionName: `${project.id}-github`,
       ProviderType: 'GitHub',
     });
   });
@@ -30,9 +31,9 @@ describe('GitHubConnectionStack', () => {
   it('is a protected, account-level stack', () => {
     const stack = buildConnectionStack();
 
-    expect(stack.stackName).toBe('TrophyRoom-GitHubConnection');
+    expect(stack.stackName).toBe(`${project.stackPrefix}-GitHubConnection`);
     expect(stack.terminationProtection).toBe(true);
     // Belongs to the account, not to dev or prod: no stage tag.
-    expect(stack.tags.tagValues()).toEqual({ project: 'trophy-room' });
+    expect(stack.tags.tagValues()).toEqual({ project: project.id });
   });
 });

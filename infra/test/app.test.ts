@@ -3,8 +3,8 @@ import type { CloudFormationStackArtifact } from 'aws-cdk-lib/cx-api';
 import { Queue } from 'aws-cdk-lib/aws-sqs';
 import { describe, expect, it } from 'vitest';
 import { addQualityChecks, buildApp } from '../lib/app';
-import { accountEnv, stages } from '../lib/config';
-import { TrophyRoomStage } from '../lib/trophy-room-stage';
+import { accountEnv, project, stages } from '../lib/config';
+import { AppStage } from '../lib/app-stage';
 import { createTestApp } from './helpers';
 
 interface TemplateResource {
@@ -53,7 +53,7 @@ describe('buildApp', () => {
     const app = createTestApp();
     addQualityChecks(app);
     const host = new Stack(app, 'Host', { env: accountEnv });
-    const stage = new TrophyRoomStage(host, 'Dev', { config: stages.dev });
+    const stage = new AppStage(host, 'Dev', { config: stages.dev });
     new Queue(stage.foundation, 'NonCompliantQueue');
     stage.synth(); // what addStage() does
 
@@ -70,9 +70,9 @@ describe('buildApp', () => {
 
     expect(stacks.map((s) => s.stackName)).toEqual(
       expect.arrayContaining([
-        'TrophyRoom-Pipeline',
-        'TrophyRoom-dev-Foundation',
-        'TrophyRoom-prod-Foundation',
+        `${project.stackPrefix}-Pipeline`,
+        `${project.stackPrefix}-dev-Foundation`,
+        `${project.stackPrefix}-prod-Foundation`,
       ]),
     );
     expect(stacks.flatMap(resourcesKeptAfterDeletion)).toEqual([]);

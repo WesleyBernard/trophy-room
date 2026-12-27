@@ -1,15 +1,15 @@
 import { App, Validations } from 'aws-cdk-lib';
 import { AwsSolutionsChecks } from 'cdk-nag';
-import { accountEnv } from './config';
+import { accountEnv, project } from './config';
 import { GitHubConnectionStack } from './stacks/github-connection-stack';
 import { PipelineStack } from './stacks/pipeline-stack';
-import type { TrophyRoomStage } from './trophy-room-stage';
+import type { AppStage } from './app-stage';
 
-export interface TrophyRoomApp {
+export interface BuiltApp {
   readonly githubConnection: GitHubConnectionStack;
   readonly pipeline: PipelineStack;
-  readonly dev: TrophyRoomStage;
-  readonly prod: TrophyRoomStage;
+  readonly dev: AppStage;
+  readonly prod: AppStage;
 }
 
 /**
@@ -32,27 +32,27 @@ export function addQualityChecks(app: App): void {
  * with a real App; tests call it with createTestApp(), so tests exercise
  * exactly the production wiring rather than a hand-assembled copy of it.
  */
-export function buildApp(app: App): TrophyRoomApp {
+export function buildApp(app: App): BuiltApp {
   addQualityChecks(app);
 
   // Account-level, deployed once by hand: the pipeline reads its source
   // through this, so it can't be created by that same pipeline.
   const githubConnection = new GitHubConnectionStack(app, 'GitHubConnection', {
-    stackName: 'TrophyRoom-GitHubConnection',
-    description: 'Trophy Room: CodeConnections link to GitHub (account-level)',
+    stackName: `${project.stackPrefix}-GitHubConnection`,
+    description: `${project.displayName}: CodeConnections link to GitHub (account-level)`,
     env: accountEnv,
     terminationProtection: true,
-    tags: { project: 'trophy-room' },
+    tags: { project: project.id },
   });
 
   // The pipeline builds, tests and deploys the application stages (Dev,
   // then Prod after approval). Deployed by hand once, then self-mutating.
   const pipeline = new PipelineStack(app, 'Pipeline', {
-    stackName: 'TrophyRoom-Pipeline',
-    description: 'Trophy Room: CI/CD pipeline (CDK Pipelines)',
+    stackName: `${project.stackPrefix}-Pipeline`,
+    description: `${project.displayName}: CI/CD pipeline (CDK Pipelines)`,
     env: accountEnv,
     connectionArn: githubConnection.connectionArn,
-    tags: { project: 'trophy-room' },
+    tags: { project: project.id },
   });
 
   return { githubConnection, pipeline, dev: pipeline.dev, prod: pipeline.prod };

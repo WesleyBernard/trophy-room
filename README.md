@@ -55,6 +55,26 @@ You need an AWS account, the AWS CLI signed in to it, and a fork of this repo. E
 
 From then on, every push to `main` runs the pipeline. Approve Prod in the CodePipeline console.
 
+## Starting a new project from this
+
+The `scaffold-v1` tag marks this repo before any app code: just the CDK app, the pipeline, the checks and the tests.
+
+1. Copy it, with a fresh history:
+
+   ```sh
+   git clone --depth 1 --branch scaffold-v1 https://github.com/WesleyBernard/trophy-room.git my-app
+   cd my-app
+   git checkout --orphan main
+   git remote remove origin
+   ```
+
+2. In `infra/lib/config.ts`, change `project` and `sourceRepo`. Every AWS name comes from these.
+3. In the root `package.json`, change `name` and `description`, then run `npm install`.
+4. Rewrite this README and `docs/design.md`, delete `docs/future/`, and replace the `TrophyRoom` names in `docs/teardown.md`.
+5. Push it to your new repo, then follow the steps above from step 2.
+
+Everything is deleted with its stack, Prod included. If your app will hold data you can't lose, change that first, along with the test that enforces it.
+
 ## Docs
 
 - [Design](docs/design.md): architecture, data model, rate limits and build order

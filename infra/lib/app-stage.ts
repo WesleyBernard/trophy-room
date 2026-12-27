@@ -1,9 +1,9 @@
 import { Stage, StageProps, Tags } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { StageConfig } from './config';
+import { project, StageConfig } from './config';
 import { FoundationStack } from './stacks/foundation-stack';
 
-export interface TrophyRoomStageProps extends StageProps {
+export interface AppStageProps extends StageProps {
   readonly config: StageConfig;
 }
 
@@ -11,24 +11,24 @@ export interface TrophyRoomStageProps extends StageProps {
  * One complete copy of the application. PipelineStack creates it once per
  * stage (Dev and Prod), so both are built from the same code.
  */
-export class TrophyRoomStage extends Stage {
+export class AppStage extends Stage {
   readonly foundation: FoundationStack;
 
-  constructor(scope: Construct, id: string, props: TrophyRoomStageProps) {
+  constructor(scope: Construct, id: string, props: AppStageProps) {
     super(scope, id, { ...props, env: props.config.env });
 
     const { config } = props;
 
     // The stage tag is what lets Cost Explorer split dev from prod in one account.
-    const tags = { project: 'trophy-room', stage: config.stageName };
+    const tags = { project: project.id, stage: config.stageName };
 
     // Stack-level tags: CloudFormation copies these onto every resource it
     // creates in the stack, including ones CDK doesn't tag in the template.
     // With the explicitStackTags feature flag on, they must be passed here;
     // Tags.of(stage) alone no longer reaches the stack itself.
     this.foundation = new FoundationStack(this, 'Foundation', {
-      stackName: `TrophyRoom-${config.stageName}-Foundation`,
-      description: `Trophy Room (${config.stageName}): shared foundation`,
+      stackName: `${project.stackPrefix}-${config.stageName}-Foundation`,
+      description: `${project.displayName} (${config.stageName}): shared foundation`,
       tags,
     });
 

@@ -1,12 +1,13 @@
 import { CfnOutput, Stack, StackProps } from 'aws-cdk-lib';
 import { CfnConnection } from 'aws-cdk-lib/aws-codeconnections';
 import { Construct } from 'constructs';
+import { project } from '../config';
 
 /**
  * The account-level link between AWS and GitHub that the pipeline's source
  * action uses to read the repo and receive push events.
  *
- * Lives outside TrophyRoomStage: there is one connection per account, not
+ * Lives outside AppStage: there is one connection per account, not
  * one per stage, and the pipeline can't create the source it reads itself
  * from. Deploying this is only half the job: the connection starts PENDING
  * until someone completes the GitHub handshake in the AWS console.
@@ -20,7 +21,7 @@ export class GitHubConnectionStack extends Stack {
     // L1 construct: aws-cdk-lib has no L2 for CodeConnections, so this maps
     // 1:1 onto the AWS::CodeConnections::Connection CloudFormation resource.
     const connection = new CfnConnection(this, 'Connection', {
-      connectionName: 'trophy-room-github',
+      connectionName: `${project.id}-github`,
       providerType: 'GitHub',
     });
 

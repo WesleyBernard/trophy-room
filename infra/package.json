@@ -1,8 +1,8 @@
 {
-  "name": "@trophy-room/infra",
+  "name": "infra",
   "version": "0.0.0",
   "private": true,
-  "description": "CDK app: stages, stacks and the pipeline for Trophy Room",
+  "description": "CDK app: stages, stacks and the pipeline",
   "scripts": {
     "cdk": "cdk",
     "synth": "cdk synth --quiet",

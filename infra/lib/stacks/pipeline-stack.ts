@@ -9,9 +9,9 @@ import {
   ManualApprovalStep,
 } from 'aws-cdk-lib/pipelines';
 import { Construct } from 'constructs';
-import { sourceRepo, stages } from '../config';
+import { project, sourceRepo, stages } from '../config';
 import { acknowledgeWildcards } from '../nag';
-import { TrophyRoomStage } from '../trophy-room-stage';
+import { AppStage } from '../app-stage';
 
 export interface PipelineStackProps extends StackProps {
   /** ARN of the CodeConnections connection to GitHub (from GitHubConnectionStack). */
@@ -26,8 +26,8 @@ export interface PipelineStackProps extends StackProps {
  */
 export class PipelineStack extends Stack {
   readonly pipeline: CodePipeline;
-  readonly dev: TrophyRoomStage;
-  readonly prod: TrophyRoomStage;
+  readonly dev: AppStage;
+  readonly prod: AppStage;
 
   constructor(scope: Construct, id: string, props: PipelineStackProps) {
     super(scope, id, props);
@@ -71,7 +71,7 @@ export class PipelineStack extends Stack {
     });
 
     this.pipeline = new CodePipeline(this, 'Pipeline', {
-      pipelineName: 'trophy-room',
+      pipelineName: project.id,
       artifactBucket,
 
       // Synth = the same gate you run locally. If typecheck, lint, tests,
@@ -112,14 +112,14 @@ export class PipelineStack extends Stack {
     });
 
     // Each addStage() becomes a pipeline stage that deploys every stack in
-    // that TrophyRoomStage, in dependency order, via CloudFormation change sets.
-    this.dev = new TrophyRoomStage(this, 'Dev', { config: stages.dev });
+    // that AppStage, in dependency order, via CloudFormation change sets.
+    this.dev = new AppStage(this, 'Dev', { config: stages.dev });
     this.pipeline.addStage(this.dev);
 
     // Prod only deploys after a human approves in the CodePipeline console.
     // Dev and prod are the same code (the same synthesized cloud assembly),
     // so what was verified in dev is exactly what gets promoted.
-    this.prod = new TrophyRoomStage(this, 'Prod', { config: stages.prod });
+    this.prod = new AppStage(this, 'Prod', { config: stages.prod });
     this.pipeline.addStage(this.prod, {
       pre: [
         new ManualApprovalStep('PromoteToProd', {
